@@ -22,6 +22,7 @@ public class PostResponse {
 
     private long commentCount;
     private long likeCount;
+    private long bookmarkCount;
 
     // Entity => DTO 변환
     public static PostResponse from(Post post) {
@@ -35,10 +36,15 @@ public class PostResponse {
                 .profileImageUrl(post.getUser().getProfileImageUrl())
                 .commentCount(0)
                 .likeCount(0)
+                .bookmarkCount(0)
                 .build();
     }
 
     public static PostResponse from(Post post, long commentCount, long likeCount) {
+        return from(post, commentCount, likeCount, 0);
+    }
+
+    public static PostResponse from(Post post, long commentCount, long likeCount, long bookmarkCount) {
         return PostResponse.builder()
                 .id(post.getId())
                 .content(post.getContent())
@@ -47,8 +53,9 @@ public class PostResponse {
                 .userId(post.getUser().getId())
                 .username(post.getUser().getUsername())
                 .profileImageUrl(post.getUser().getProfileImageUrl())
-                .likeCount(commentCount)
-                .commentCount(likeCount)
+                .likeCount(likeCount)
+                .commentCount(commentCount)
+                .bookmarkCount(bookmarkCount)
                 .build();
     }
 }

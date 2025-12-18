@@ -28,6 +28,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final LikeRepository likeRepository;
     private final CommentRepository commentRepository;
+    private final BookmarkRepository bookmarkRepository;
     private final FileService fileService;
     private final FollowRepository followRepository;
 
@@ -64,7 +65,11 @@ public class PostServiceImpl implements PostService {
     @Override
     public PostResponse getPost(Long postId) {
         Post post = findById(postId);
-        return PostResponse.from(post);
+        long likeCount = likeRepository.countByPostId(postId);
+        long commentCount = commentRepository.countByPostId(postId);
+        long bookmarkCount = bookmarkRepository.countByPostId(postId);
+
+        return PostResponse.from(post, commentCount, likeCount, bookmarkCount);
     }
 
     @Override
@@ -94,7 +99,8 @@ public class PostServiceImpl implements PostService {
                 .map(post -> {
                     long likeCount = likeRepository.countByPostId(post.getId());
                     long commentCount = commentRepository.countByPostId(post.getId());
-                    return PostResponse.from(post, commentCount, likeCount);
+                    long bookmarkCount = bookmarkRepository.countByPostId(post.getId());
+                    return PostResponse.from(post, commentCount, likeCount, bookmarkCount);
                 })
                 .collect(Collectors.toList());
     }
@@ -109,7 +115,8 @@ public class PostServiceImpl implements PostService {
                 .map(post -> {
                     long likeCount = likeRepository.countByPostId(post.getId());
                     long commentCount = commentRepository.countByPostId(post.getId());
-                    return PostResponse.from(post, commentCount, likeCount);
+                    long bookmarkCount = bookmarkRepository.countByPostId(post.getId());
+                    return PostResponse.from(post, commentCount, likeCount, bookmarkCount);
                 })
                 .toList();
 
@@ -124,8 +131,9 @@ public class PostServiceImpl implements PostService {
                 .map(post -> {
                     long likeCount = likeRepository.countByPostId(post.getId());
                     long commentCount = commentRepository.countByPostId(post.getId());
+                    long bookmarkCount = bookmarkRepository.countByPostId(post.getId());
 
-                    return PostResponse.from(post, commentCount, likeCount);
+                    return PostResponse.from(post, commentCount, likeCount, bookmarkCount);
                 })
                 .toList();
 
@@ -140,7 +148,8 @@ public class PostServiceImpl implements PostService {
                 .map(post -> {
                     long likeCount = likeRepository.countByPostId((post.getId()));
                     long commentCount = commentRepository.countByPostId(post.getId());
-                    return PostResponse.from(post, commentCount, likeCount);
+                    long bookmarkCount = bookmarkRepository.countByPostId(post.getId());
+                    return PostResponse.from(post, commentCount, likeCount, bookmarkCount);
                 })
                 .toList();
 
