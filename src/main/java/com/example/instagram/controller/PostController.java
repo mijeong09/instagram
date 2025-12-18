@@ -6,6 +6,7 @@ import com.example.instagram.dto.request.PostCreateRequest;
 import com.example.instagram.dto.response.CommentResponse;
 import com.example.instagram.dto.response.PostResponse;
 import com.example.instagram.security.CustomUserDetails;
+import com.example.instagram.service.BookmarkService;
 import com.example.instagram.service.CommentService;
 import com.example.instagram.service.PostService;
 import com.example.instagram.service.LikeService;
@@ -27,6 +28,7 @@ public class PostController {
     private final PostService postService;
     private final CommentService commentService;
     private final LikeService likeService;
+    private final BookmarkService bookmarkService;
 
 
     @GetMapping("/new")
@@ -65,7 +67,7 @@ public class PostController {
         model.addAttribute("commentRequest", new CommentRequest());
         model.addAttribute("comments", comments);
         model.addAttribute("liked", likeService.isLiked(id, userDetails.getId()));
-        model.addAttribute("likeCount", likeService.getLikeCount(id));
+        model.addAttribute("bookmarked", bookmarkService.isBookmarked(id, userDetails.getId()));
         return "post/detail";
     }
 
@@ -92,15 +94,21 @@ public class PostController {
         return "redirect:/posts/" + postId;
     }
 
-    @PostMapping("{id}/like")
+    @PostMapping("/{id}/like")
     public String toggleLike(
             @PathVariable Long id,
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
         likeService.toggleLike(id, userDetails.getId());
         return "redirect:/posts/" + id;
-
     }
 
-
+    @PostMapping("/{postId}/bookmark")
+    public String toggleBookmark(
+            @PathVariable Long postId,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        bookmarkService.toggleBookmark(postId, userDetails.getId());
+        return "redirect:/posts/" + postId;
+    }
 }
