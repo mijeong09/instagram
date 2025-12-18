@@ -118,9 +118,9 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public Slice<PostResponse> getAllPostsPaging(Pageable pageable) {
-        Slice<Post> posts = postRepository.findAllWithUserPaging(pageable);
+        Slice<Post> postSlice = postRepository.findAllWithUserPaging(pageable);
 
-        List<PostResponse> content = posts.getContent().stream()
+        List<PostResponse> content = postSlice.getContent().stream()
                 .map(post -> {
                     long likeCount = likeRepository.countByPostId(post.getId());
                     long commentCount = commentRepository.countByPostId(post.getId());
@@ -129,7 +129,7 @@ public class PostServiceImpl implements PostService {
                 })
                 .toList();
 
-        return new SliceImpl<>(content, pageable, posts.hasNext());
+        return new SliceImpl<>(content, pageable, postSlice.hasNext());
     }
 
     @Override
